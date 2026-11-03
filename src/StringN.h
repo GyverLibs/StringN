@@ -1,4 +1,6 @@
 #pragma once
+#include <string.h>
+
 #include "sbuild.h"
 
 template <uint16_t maxlen>
@@ -85,6 +87,16 @@ class StringN {
         return add(str.c_str(), str.length());
     }
 
+    template <uint16_t N>
+    bool operator==(const StringN<N>& other) const {
+        return _len == other._len && !memcmp(_buf, other._buf, _len);
+    }
+
+    template <uint16_t N>
+    bool operator!=(const StringN<N>& other) const {
+        return !(*this == other);
+    }
+
     // ============== CHAR ==============
     StringN& add(char c) {
         if (_len < maxlen) {
@@ -147,16 +159,16 @@ class StringN {
     }
 
     // ============== INT ==============
-    StringN& add(unsigned char v, uint8_t base = 10) {
+    StringN& add(unsigned char v, int base = 10) {
         return add((unsigned long)v, base);
     }
-    StringN& add(unsigned short v, uint8_t base = 10) {
+    StringN& add(unsigned short v, int base = 10) {
         return add((unsigned long)v, base);
     }
-    StringN& add(unsigned int v, uint8_t base = 10) {
+    StringN& add(unsigned int v, int base = 10) {
         return add((unsigned long)v, base);
     }
-    StringN& add(unsigned long v, uint8_t base = 10) {
+    StringN& add(unsigned long v, int base = 10) {
 #ifndef STRN_DEFAULT_INT
         _len += sbuild::addUint(v, base, _buf + _len, _left());
         return *this;
@@ -166,21 +178,21 @@ class StringN {
         return add(temp);
 #endif
     }
-    StringN& add(unsigned long long v, uint8_t base = 10) {
+    StringN& add(unsigned long long v, int base = 10) {
         _len += sbuild::addUint64(v, base, _buf + _len, _left());
         return *this;
     }
 
-    StringN& add(signed char v, uint8_t base = 10) {
+    StringN& add(signed char v, int base = 10) {
         return add((long)v, base);
     }
-    StringN& add(short v, uint8_t base = 10) {
+    StringN& add(short v, int base = 10) {
         return add((long)v, base);
     }
-    StringN& add(int v, uint8_t base = 10) {
+    StringN& add(int v, int base = 10) {
         return add((long)v, base);
     }
-    StringN& add(long v, uint8_t base = 10) {
+    StringN& add(long v, int base = 10) {
 #ifndef STRN_DEFAULT_INT
         _len += sbuild::addInt(v, base, _buf + _len, _left());
         return *this;
@@ -190,13 +202,13 @@ class StringN {
         return add(temp);
 #endif
     }
-    StringN& add(long long v, uint8_t base = 10) {
+    StringN& add(long long v, int base = 10) {
         _len += sbuild::addInt64(v, base, _buf + _len, _left());
         return *this;
     }
 
     // ============== FLOAT ==============
-    StringN& add(float v, uint8_t dec = 2) {
+    StringN& add(float v, int dec = 2) {
 #ifndef STRN_DEFAULT_FLOAT
         _len += sbuild::addFloat(v, dec, _buf + _len, _left());
         return *this;
@@ -206,7 +218,7 @@ class StringN {
         return add(temp);
 #endif
     }
-    StringN& add(double v, uint8_t dec = 2) {
+    StringN& add(double v, int dec = 2) {
         return add(float(v), dec);
     }
 
